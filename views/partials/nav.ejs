@@ -1,0 +1,17 @@
+
+    <nav>
+        <a href="/"><h1>To Do List</h1></a>
+        <p>Manage your daily tasks in one simple place.</p>
+
+        <ul>
+            <li><a href="/about">About</a></li>
+            <li><a href="/all">All To Do's</a></li>
+            <li><a href="/create">Create a To Do</a></li>
+            <li><a href="#" id="openSearch">Search</a></li>
+           
+        </ul>
+    </nav>
+
+<% if (showSearch==true) { %>
+    <%- include("./search.ejs") %>
+<% } %>
