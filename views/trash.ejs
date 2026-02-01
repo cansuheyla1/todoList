@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<%- include("./partials/head.ejs") %>
+<body>
+    <%- include("./partials/nav.ejs") %>
+
+    <% if (todos.length > 0) { %>
+        <h2>Deleted To Do's:</h2>
+        <% todos.forEach(todo => { %>
+            <div class="todo-item">
+                <h3> <%= todo.title %> </h3>
+                <p> <%= todo.content %> </p>
+                <a class="save-btn" href="/save/<%= todo._id %>"
+                    onclick="return confirm('Do you wan to save this item?')">
+                    Save</a>
+                <a class="delete-btn" href="/delete-perm/<%= todo._id %>" 
+                onclick="return confirm('If you delete, the item will be deleted permanently!')">
+                    Delete</a>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <p class="trash-empty">Trash is empty.</p>
+    <% } %>
+
+
+    <%- include("./partials/footer.ejs") %>
+</body>
+</html>

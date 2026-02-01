@@ -9,7 +9,10 @@ app.set("view engine", "ejs");
 const connectDB = require("./db");
 const startServer = async () => {
   await connectDB();
-  app.listen(3000, () => console.log("Server started"));
+  app.listen(3000, () => {
+    console.log("Server started"); 
+    //fixIsDeletedField();
+    });
  };
 
 startServer();
@@ -67,27 +70,54 @@ async function insertManyTodos() {
 }
 // insertManyTodos();
 
-app.get("/", (req,res) => {
-    Todo.find().sort({createdAt: -1})
-    .then(todos => {
-        console.log(todos);
-        res.render("index", {title: "Home", todos, showSearch: true, search: null});
-    })
-    .catch(err => {
+async function fixIsDeletedField() { //isDeleted'i sonradan ekledim önceki todo'ları updatelemek için
+    try {
+        await Todo.updateMany(
+            {isDeleted: {$exists: false}},
+            {$set: {isDeleted: false}}
+        )
+    }catch (err) {
         console.log(err);
-    });
+    }
+}
+
+app.get("/", async (req,res) => {
+    const perPage = 10;
+    const page = parseInt(req.query.page || 1);
+
+    const total = await Todo.countDocuments();
+
+    const nextPage = page+1;
+    const hasNextPage = (nextPage<=Math.floor(total/perPage)) ? true : false;
+    const previousPage = (page > 1) ? page-1 : null;
+
+    const todos = await Todo.find({isDeleted: false})
+    .sort({createdAt: -1})
+    .skip(perPage*page - perPage)
+    .limit(perPage);
+    
+    res.render("index", {title: "Home", showSearch: true, todos, search: null, hasNextPage, nextPage, previousPage});
 });
 
 app.get("/about", (req,res) =>{
     res.render("about", {title: "About", showSearch: false});
 });
 
-app.get("/all", (req,res) => {
-    Todo.find().sort({createdAt: -1}) // Todoslaro buluır ve en son eklenene göre sıralar
-    .then(todos => {
-        res.render("all", {title: "Your To Do's", todos, showSearch: true});
-    })
-    .catch(err => {console.log(err)});
+app.get("/all", async (req,res) => {
+    const perPage = 10;
+    const page = parseInt(req.query.page || 1);
+
+    const total = await Todo.countDocuments();
+
+    const nextPage = page+1;
+    const hasNextPage = (nextPage<=Math.floor(total/perPage)) ? true : false;
+    const previousPage = (page > 1) ? page-1 : null;
+
+    const todos = await Todo.find({isDeleted: false}).sort({createdAt: -1}) // Todoslaro buluır ve en son eklenene göre sıralar
+    .skip(perPage*page - perPage)
+    .limit(perPage);
+
+    res.render("all", {title: "All To Do's", showSearch: true, todos, hasNextPage, nextPage, previousPage});
 });
 
 app.get("/create", (req,res) => {
@@ -121,9 +151,29 @@ app.get("/todo/:id", (req,res) => {
 
 app.get("/delete/:id", (req,res) => {
     const id = req.params.id;
-    Todo.findByIdAndDelete(id)
+    Todo.findByIdAndUpdate(id, { isDeleted:true })
     .then(() => res.redirect("/"))
     .catch((err) => console.log(err));
+});
+
+app.get("/trash", (req,res) => {
+    Todo.find({isDeleted: true})
+    .then(todos => res.render("trash", {title: "Trash", showSearch: false, todos}))
+    .catch(err => console.log(err));
+});
+
+app.get("/delete-perm/:id", (req,res) => {
+    const id = req.params.id;
+    Todo.findByIdAndDelete(id)
+    .then(() => res.redirect("/trash"))
+    .catch(err => console.log(err)); 
+});
+
+app.get("/save/:id", (req,res) => {
+    const id = req.params.id;
+    Todo.findByIdAndUpdate(id, {isDeleted: false})
+    .then(() => res.redirect("/trash"))
+    .catch(err => console.log(err));
 });
 
 app.post("/search", async (req,res) => {

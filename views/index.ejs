@@ -8,7 +8,7 @@
     
     <div class="homepage-content">
         <% if ( !search  ) { %>
-            <h2>Your Current To Do's</h2>
+            <h2>Your Current To-Do's</h2>
         <% } else { %>
             <h2>Results for "<%= search %>": </h2>
         <% } %>
@@ -25,10 +25,16 @@
                             Delete</a>
                     </div>
                 <% }) %>
+                <% if (hasNextPage) { %>
+                    <a href="/?page=<%= nextPage %>" class="older">View Older To-Do's</a>
+                <% } %>
+                <% if (previousPage) { %>
+                    <a class="newer" href="/?page=<%= previousPage %>">View Newer To-Do's</a>
+                <% } %>
             <% } else { %>
-                <p>There are no To Do's to display.</p>
+                <p>There are no To-Do's to display.</p>
             <% } %>
-    
+        
     </div>
 
 

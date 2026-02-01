@@ -66,6 +66,22 @@ nav ul li a:hover {
     margin-bottom: 25px;
 }
 
+.older {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    font-size: 25px;
+    color: #555;
+}
+
+.newer {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    font-size: 25px;
+    color: #555;
+}
+
 /* TODO ITEM */
 .todo-item {
     background-color: #fff;
@@ -110,6 +126,19 @@ nav ul li a:hover {
 }
 
 .delete-btn:hover {
+    background-color: #c0392b;
+}
+
+/* SAVE BUTTON */
+.save-btn {
+    background-color: #e74c3c;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.save-btn:hover {
     background-color: #c0392b;
 }
 
@@ -223,4 +252,8 @@ footer {
 
 #SearchClose:hover {
     text-decoration: underline;
+}
+
+.trash-empty {
+    font-size: 20px
 }

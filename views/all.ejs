@@ -21,6 +21,12 @@
                         Delete</a>
                 </div>
             <% }) %>
+            <% if (hasNextPage) { %>
+                <a class="older" href="/?page<%= nextPage %>">View Older To-Do's</a>
+            <% } %>
+            <% if (previousPage) { %>
+                <a class="newer" href="/?page=<%= previousPage %>">View Newer To-Do's</a>
+            <% } %>
         <% } else { %>
             <p>There are no To Do's to display.</p>
         <% } %>
